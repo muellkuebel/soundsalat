@@ -7,12 +7,6 @@ const common = {
 }
 
 const icons = {
-  home: (
-    <>
-      <path d="M4 11.5 12 4l8 7.5" {...common} />
-      <path d="M7 10.5V20h10v-9.5" {...common} />
-    </>
-  ),
   share: (
     <>
       <path d="M12 4v10" {...common} />

@@ -50,7 +50,7 @@ export function TopBar({
     <header className="topbar">
       <div className="top-left">
         <button type="button" className="menu-btn" aria-label="Menü" onClick={onHome}>
-          <UiIcon name="home" />
+          <img className="menu-house" src={`${import.meta.env.BASE_URL}icons/home.svg`} alt="" draggable={false} />
           <span>Menü</span>
         </button>
         <IconButton label="Rückgängig" name="undo" tone="light" disabled={!canUndo} onClick={onUndo} />

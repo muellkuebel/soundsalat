@@ -1,4 +1,4 @@
-const CACHE = 'soundsalat-v15'
+const CACHE = 'soundsalat-v16'
 const BASE = '/soundsalat/'
 
 function withBase(path) {
@@ -15,6 +15,7 @@ const PRECACHE = [
   withBase('icons/icon-512.png'),
   withBase('icons/icon-maskable.png'),
   withBase('icons/apple-touch-icon.png'),
+  withBase('icons/home.svg'),
   withBase('tabs/mic.svg'),
   withBase('tabs/halloween.svg'),
   withBase('tabs/castle.svg'),
