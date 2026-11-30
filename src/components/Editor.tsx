@@ -12,6 +12,7 @@ import { Dock } from './Dock.tsx'
 import { SoundIcon } from './SoundIcon.tsx'
 import { Minimap, Timeline } from './Timeline.tsx'
 import { TopBar } from './TopBar.tsx'
+import { initialSplit, splitClip } from '../lib/split.ts'
 import { TrimModal } from './TrimModal.tsx'
 
 type MoveDrag = {
@@ -336,7 +337,7 @@ export function Editor({ projectId }: { projectId: string }) {
       const buffer = await getBuffer(soundId)
       if (token !== auditionToken.current) return
       setAuditionId(soundId)
-      engine.preview(buffer, 0, buffer.duration, 1, () => {
+      engine.preview(buffer, soundId, 0, buffer.duration, 1, () => {
         if (token !== auditionToken.current) return
         setAuditionId((current) => (current === soundId ? null : current))
       })
@@ -462,7 +463,7 @@ export function Editor({ projectId }: { projectId: string }) {
     pause()
     getEngine().unlock()
     const buffer = await getBuffer(selected.soundId)
-    getEngine().preview(buffer, selected.trimStart, Math.max(0.05, clipLength(selected)), selected.volume)
+    getEngine().preview(buffer, selected.soundId, selected.trimStart, Math.max(0.05, clipLength(selected)), selected.volume)
   }
 
   async function exportMix() {
@@ -651,9 +652,20 @@ export function Editor({ projectId }: { projectId: string }) {
       {trim ? (
         <TrimModal
           buffer={trim.buffer}
+          soundId={trim.clip.soundId}
           trimStart={trim.clip.trimStart}
           trimEnd={trim.clip.trimEnd}
+          splitAt={initialSplit(trim.clip, playheadRef.current)}
           onClose={() => setTrim(null)}
+          onSplit={(at, start, end) => {
+            const pieces = splitClip({ ...trim.clip, trimStart: start, trimEnd: end }, at, uid())
+            setTrim(null)
+            if (!pieces) return
+            remember()
+            store.replaceClip(story.id, trim.clip.id, pieces)
+            setSelectedId(pieces[1].id)
+            store.showToast('Geteilt! Jetzt sind es zwei Töne.')
+          }}
           onSave={(start, end) => {
             remember()
             store.updateClip(story.id, trim.clip.id, { trimStart: start, trimEnd: end })

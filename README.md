@@ -149,3 +149,10 @@ To add more recordings:
 The printed QR codes on the worksheets point to those pages, and `hoeren/` has an overview of all of them.
 `scripts/build-hoeren.py` copies the mp3s from the class folder and writes the pages and `stories.json`.
 The service worker ignores `hoeren/`, so these files never go into the app cache.
+
+## Levels and splitting
+
+- Library sound effects play at `EFFECT_GAIN` (0.4, about -8 dB).
+- Mic recordings are lifted towards about -18 dBFS, by at most +12 dB and never into clipping (`src/lib/level.ts`).
+- The clip volume slider works on top of both.
+- The scissors dialog can now also split a clip in two ("Teilen"). The two pieces join without a fade, so they play back seamlessly (`src/lib/split.ts`).

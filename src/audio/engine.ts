@@ -1,4 +1,6 @@
 import { createMixBus, scheduleClip, type Scheduled } from './bus.ts'
+import { seamEdges } from '../lib/split.ts'
+import { soundGain } from './levels.ts'
 import type { Clip } from '../types.ts'
 
 type Active = Scheduled & { clipId: string }
@@ -50,8 +52,9 @@ export class PlaybackEngine {
     this.originCtx = now
     this.originTime = from
     this.playing = true
+    const seams = seamEdges(items.map((item) => item.clip))
     for (const item of items) {
-      const node = scheduleClip(this.ctx, this.master, item.buffer, item.clip, now, from)
+      const node = scheduleClip(this.ctx, this.master, item.buffer, item.clip, now, from, seams.get(item.clip.id), soundGain(item.clip.soundId, item.buffer))
       if (!node) continue
       this.transport.push({ clipId: item.clip.id, ...node })
     }
@@ -92,7 +95,7 @@ export class PlaybackEngine {
     const node = this.transport.find((item) => item.clipId === id)
     if (!node) return
     const now = this.ctx.currentTime
-    const peak = Math.max(0.0001, Math.min(1, volume))
+    const peak = Math.max(0.0001, Math.min(1, volume) * node.level)
     const param = node.gain.gain
     param.cancelScheduledValues(now)
     param.setValueAtTime(param.value, now)
@@ -103,7 +106,7 @@ export class PlaybackEngine {
     }
   }
 
-  preview(buffer: AudioBuffer, offset: number, duration: number, volume: number, onEnded?: () => void) {
+  preview(buffer: AudioBuffer, soundId: string, offset: number, duration: number, volume: number, onEnded?: () => void) {
     this.stopPreview()
     const token = this.previewToken
     const clip: Clip = {
@@ -117,7 +120,7 @@ export class PlaybackEngine {
       locked: false,
     }
     const now = this.ctx.currentTime + 0.02
-    const node = scheduleClip(this.ctx, this.master, buffer, clip, now, 0)
+    const node = scheduleClip(this.ctx, this.master, buffer, clip, now, 0, undefined, soundGain(soundId, buffer))
     if (!node) {
       onEnded?.()
       return

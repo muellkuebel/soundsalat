@@ -6,7 +6,7 @@ import { CATEGORIES, isCategoryId, isIconName } from '../src/categories.ts'
 import { chipState } from '../src/lib/tray.ts'
 import { buildBackup, parseBackup } from '../src/backup.ts'
 import { encodeWav } from '../src/audio/wav.ts'
-import { clampTrim, formatClock, formatClip, projectDuration } from '../src/lib/time.ts'
+import { clampTrim, clipLength, formatClock, formatClip, projectDuration } from '../src/lib/time.ts'
 import { isUntouchedDemo } from '../src/seed.ts'
 import type { Clip, Project, RecordingRecord } from '../src/types.ts'
 
@@ -177,4 +177,70 @@ test('new project pictures are distinct Twemoji files, precached, and old projec
   assert.equal(projectCover({}), undefined, 'a project from before the pictures keeps its theme art')
   assert.equal(projectCover({ cover: 'gibtsnicht' }), undefined)
   assert.equal(projectCover({ cover: 'dino' })?.name, 'Dino')
+})
+
+test('splitting a clip gives two pieces that line up exactly and play without a dip', async () => {
+  const { splitClip, seamEdges, initialSplit, playheadInClip, canSplitAt } = await import('../src/lib/split.ts')
+  const clip: Clip = { id: 'c1', soundId: 'castle-tor', lane: 2, startTime: 3, trimStart: 0.5, trimEnd: 4.5, volume: 0.8, locked: false }
+  // playhead inside the clip: 1.5 s into the clip = 2.0 s into the sound
+  assert.equal(playheadInClip(clip, 4.5), 2)
+  assert.equal(initialSplit(clip, 4.5), 2)
+  // playhead outside: marker starts in the middle
+  assert.equal(playheadInClip(clip, 1), null)
+  assert.equal(initialSplit(clip, 1), 2.5)
+  assert.equal(canSplitAt(clip, 0.55), false)
+  assert.equal(splitClip(clip, 4.45, 'x'), null, 'no slivers')
+  const pieces = splitClip(clip, 2, 'c2')
+  assert.ok(pieces)
+  const [a, b] = pieces
+  assert.deepEqual(a, { ...clip, trimEnd: 2 })
+  assert.deepEqual(b, { ...clip, id: 'c2', trimStart: 2, startTime: 4.5 })
+  assert.equal(a.startTime + clipLength(a), b.startTime, 'second piece starts where the first ends')
+  assert.equal(clipLength(a) + clipLength(b), clipLength(clip))
+  assert.equal(projectDuration([a, b]), projectDuration([clip]))
+  // every moment on the timeline maps to the same spot in the sound as before
+  for (const t of [3, 3.7, 4.49, 4.5, 5.2, 6.9]) {
+    const piece = t < b.startTime ? a : b
+    assert.ok(Math.abs(piece.trimStart + (t - piece.startTime) - (clip.trimStart + (t - clip.startTime))) < 1e-9)
+  }
+  const seams = seamEdges([a, b, { ...clip, id: 'other', lane: 0 }])
+  assert.deepEqual(seams.get('c1'), { in: false, out: true })
+  assert.deepEqual(seams.get('c2'), { in: true, out: false })
+  assert.deepEqual(seams.get('other'), { in: false, out: false })
+  // moved apart: fades come back
+  assert.deepEqual(seamEdges([a, { ...b, startTime: 6 }]).get('c2'), { in: false, out: false })
+})
+
+test('split pieces survive a backup roundtrip', async () => {
+  const { splitClip } = await import('../src/lib/split.ts')
+  const clip: Clip = { id: 'c1', soundId: 'castle-tor', lane: 0, startTime: 0, trimStart: 0, trimEnd: 3, volume: 1, locked: false }
+  const project: Project = { id: 'p', title: 'Teilen', theme: 'castle', cover: 'burg', createdAt: 1, updatedAt: 1, clips: splitClip(clip, 1.25, 'c2')! }
+  const back = await parseBackup(await buildBackup([project], []))
+  assert.deepEqual(back.projects[0].clips, project.clips)
+  assert.equal(back.projects[0].cover, 'burg')
+})
+
+test('effects play quieter than voices, quiet voices are lifted but not clipped', async () => {
+  const { EFFECT_GAIN, VOICE_MAX_GAIN, loudRms, peakOf, voiceGain } = await import('../src/lib/level.ts')
+  assert.ok(EFFECT_GAIN >= 0.3 && EFFECT_GAIN <= 0.6, 'effects about -6 to -10 dB')
+  const sr = 8000
+  const tone = (amp: number, seconds = 1) => Float32Array.from({ length: sr * seconds }, (_, i) => amp * Math.sin((2 * Math.PI * 220 * i) / sr))
+  const quiet = tone(0.02)
+  assert.ok(Math.abs(loudRms([quiet], sr) - 0.02 / Math.SQRT2) < 0.002)
+  // a very quiet voice (-37 dBFS RMS) is lifted by the full +12 dB, no more
+  assert.equal(voiceGain(loudRms([quiet], sr), peakOf([quiet])), VOICE_MAX_GAIN)
+  // a loud voice is left alone, never turned down
+  const loud = tone(0.6)
+  assert.equal(voiceGain(loudRms([loud], sr), peakOf([loud])), 1)
+  // a quiet voice with a pop: the lift stops before the pop clips
+  const pop = tone(0.05); pop[100] = 0.7
+  const g = voiceGain(loudRms([pop], sr), peakOf([pop]))
+  assert.ok(g * 0.7 <= 0.98 + 1e-6 && g >= 1 && g < 2)
+  // silence stays as it is
+  assert.equal(voiceGain(loudRms([new Float32Array(sr)], sr), 0), 1)
+  // a typical tablet voice (-24 dBFS) lands above an effect mastered at -16 dBFS
+  const voice = tone(0.09)
+  const voiceLevel = loudRms([voice], sr) * voiceGain(loudRms([voice], sr), peakOf([voice]))
+  const effectLevel = 0.158 * EFFECT_GAIN
+  assert.ok(voiceLevel > effectLevel * 1.5, `${voiceLevel} vs ${effectLevel}`)
 })

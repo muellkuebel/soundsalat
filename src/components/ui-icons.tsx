@@ -60,6 +60,13 @@ const icons = {
       <path d="M7.5 7l.8 12h7.4l.8-12" {...common} />
     </>
   ),
+  split: (
+    <>
+      <path d="M12 3v18" {...common} strokeDasharray="2.6 2.6" />
+      <rect x="3" y="7" width="6.5" height="10" rx="2" {...common} />
+      <rect x="14.5" y="7" width="6.5" height="10" rx="2" {...common} />
+    </>
+  ),
   check: <path d="M5 12.5 10 17l9-10" {...common} />,
   close: (
     <>

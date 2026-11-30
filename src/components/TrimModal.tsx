@@ -2,20 +2,28 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { getEngine } from '../audio/engine.ts'
 import { computePeaks } from '../audio/waveform.ts'
 import { clampTrim } from '../lib/time.ts'
+import { MIN_PIECE } from '../lib/split.ts'
 import { IconButton, UiIcon } from './ui-icons.tsx'
 
 export function TrimModal({
   buffer,
+  soundId,
   trimStart,
   trimEnd,
+  splitAt,
   onClose,
   onSave,
+  onSplit,
 }: {
   buffer: AudioBuffer
+  soundId: string
   trimStart: number
   trimEnd: number
+  /** Where the split marker starts, in seconds inside the sound (the playhead if it is over the clip). */
+  splitAt: number
   onClose: () => void
   onSave: (start: number, end: number) => void
+  onSplit: (at: number, start: number, end: number) => void
 }) {
   const duration = Math.max(0.1, buffer.duration)
   const initial = clampTrim(trimStart, trimEnd || duration, duration)
@@ -23,6 +31,8 @@ export function TrimModal({
   const [end, setEnd] = useState(initial.end)
   const [pos, setPos] = useState(initial.start)
   const [playing, setPlaying] = useState(false)
+  const [mode, setMode] = useState<'trim' | 'split'>('trim')
+  const [cut, setCut] = useState(splitAt)
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const playAnchor = useRef({ contextTime: 0, offset: 0 })
@@ -111,6 +121,13 @@ export function TrimModal({
     if (!playing) setPos(which === 'start' ? next.start : Math.min(pos, next.end))
   }
 
+  const canSplit = end - start >= MIN_PIECE * 2
+  const cutAt = Math.min(end - MIN_PIECE, Math.max(start + MIN_PIECE, cut))
+
+  function moveCut(clientX: number) {
+    setCut(Math.min(edges.current.end - MIN_PIECE, Math.max(edges.current.start + MIN_PIECE, timeAt(clientX))))
+  }
+
   function togglePlay() {
     const engine = getEngine()
     engine.unlock()
@@ -122,7 +139,7 @@ export function TrimModal({
     setPos(from)
     playAnchor.current = { contextTime: engine.ctx.currentTime, offset: from }
     setPlaying(true)
-    engine.preview(buffer, from, Math.max(0.05, end - from), 1, () => {
+    engine.preview(buffer, soundId, from, Math.max(0.05, end - from), 1, () => {
       setPlaying(false)
       setPos(edges.current.start)
     })
@@ -131,6 +148,8 @@ export function TrimModal({
   const startPct = (start / duration) * 100
   const endPct = (end / duration) * 100
   const posPct = (pos / duration) * 100
+  const cutPct = (cutAt / duration) * 100
+  const splitting = mode === 'split' && canSplit
 
   const bind = (which: 'start' | 'end') => ({
     onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => {
@@ -150,8 +169,33 @@ export function TrimModal({
       <div className="trim-modal" role="dialog" aria-label="Zuschneiden">
         <header className="trim-head">
           <IconButton label={playing ? 'Stopp' : 'Abspielen'} name={playing ? 'stop' : 'play'} onClick={togglePlay} />
+          <div className="trim-modes" role="tablist" aria-label="Schere">
+            <button type="button" role="tab" aria-selected={mode === 'trim'} className={mode === 'trim' ? 'active' : ''} onClick={() => setMode('trim')}>
+              <UiIcon name="scissors" />
+              Kürzen
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'split'}
+              className={mode === 'split' ? 'active' : ''}
+              disabled={!canSplit}
+              onClick={() => {
+                stopPlayback()
+                setCut(cutAt)
+                setMode('split')
+              }}
+            >
+              <UiIcon name="split" />
+              Teilen
+            </button>
+          </div>
           <div className="trim-actions">
-            <IconButton label="Fertig" name="check" onClick={() => onSave(start, end)} />
+            <IconButton
+              label="Fertig"
+              name="check"
+              onClick={() => (splitting ? onSplit(cutAt, start, end) : onSave(start, end))}
+            />
             <IconButton label="Abbrechen" name="close" onClick={onClose} />
           </div>
         </header>
@@ -161,14 +205,49 @@ export function TrimModal({
           <div className="trim-shade right" style={{ width: `${100 - endPct}%` }} />
           <div className="trim-edge" style={{ left: `${startPct}%` }} />
           <div className="trim-edge" style={{ left: `${endPct}%` }} />
-          <button type="button" className="trim-handle" style={{ left: `${startPct}%` }} aria-label="Anfang" {...bind('start')}>
-            <UiIcon name="chevronRight" />
-          </button>
-          <button type="button" className="trim-handle" style={{ left: `${endPct}%` }} aria-label="Ende" {...bind('end')}>
-            <UiIcon name="chevronLeft" />
-          </button>
+          {splitting ? null : (
+            <>
+              <button type="button" className="trim-handle" style={{ left: `${startPct}%` }} aria-label="Anfang" {...bind('start')}>
+                <UiIcon name="chevronRight" />
+              </button>
+              <button type="button" className="trim-handle" style={{ left: `${endPct}%` }} aria-label="Ende" {...bind('end')}>
+                <UiIcon name="chevronLeft" />
+              </button>
+            </>
+          )}
           <div className="trim-playhead" style={{ left: `${posPct}%` }} />
+          {splitting ? (
+            <>
+              <div className="split-piece a" style={{ left: `${startPct}%`, width: `${cutPct - startPct}%` }}>1</div>
+              <div className="split-piece b" style={{ left: `${cutPct}%`, width: `${endPct - cutPct}%` }}>2</div>
+              <div className="split-line" style={{ left: `${cutPct}%` }} />
+              <button
+                type="button"
+                className="split-handle"
+                style={{ left: `${cutPct}%` }}
+                aria-label="Hier teilen"
+                data-split-at={cutAt.toFixed(3)}
+                onPointerDown={(event) => {
+                  event.stopPropagation()
+                  stopPlayback()
+                  event.currentTarget.setPointerCapture(event.pointerId)
+                }}
+                onPointerMove={(event) => {
+                  if (event.currentTarget.hasPointerCapture(event.pointerId)) moveCut(event.clientX)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowLeft') setCut(cutAt - 0.1)
+                  if (event.key === 'ArrowRight') setCut(cutAt + 0.1)
+                }}
+              >
+                <UiIcon name="scissors" />
+              </button>
+            </>
+          ) : null}
         </div>
+        <p className="trim-hint">
+          {splitting ? 'Schieb die Schere dahin, wo der Ton in zwei Teile soll. Dann ✓ tippen.' : 'Zieh die Pfeile, um den Ton kürzer zu machen.'}
+        </p>
       </div>
     </div>
   )

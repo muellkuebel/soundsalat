@@ -18,6 +18,8 @@ export type Scheduled = {
   source: AudioBufferSourceNode
   gain: GainNode
   stopAt: number
+  /** Sound level the clip volume is multiplied by (see levels.ts). */
+  level: number
 }
 
 export function scheduleClip(
@@ -27,6 +29,8 @@ export function scheduleClip(
   clip: Clip,
   when: number,
   from: number,
+  seam: { in: boolean; out: boolean } = { in: false, out: false },
+  level = 1,
 ): Scheduled | null {
   const audible = Math.max(0, clip.trimEnd - clip.trimStart)
   const clipEnd = clip.startTime + audible
@@ -43,14 +47,23 @@ export function scheduleClip(
   const startAt = when + delay
   const stopAt = startAt + playDur
   const fade = Math.min(0.012, playDur / 3)
-  const peak = Math.max(0.0001, Math.min(1, clip.volume))
-  gain.gain.setValueAtTime(0.0001, startAt)
-  gain.gain.linearRampToValueAtTime(peak, startAt + fade)
-  const releaseAt = Math.max(startAt + fade + 0.001, stopAt - fade)
-  gain.gain.setValueAtTime(peak, releaseAt)
-  gain.gain.linearRampToValueAtTime(0.0001, stopAt)
+  const peak = Math.max(0.0001, Math.min(1, clip.volume) * level)
+  // Where a split piece runs straight into its other half there is no fade, so the join is seamless.
+  const fadeIn = !(seam.in && from <= clip.startTime + 0.0005)
+  const fadeOut = !(seam.out && playDur >= audible - Math.max(0, from - clip.startTime) - 0.0005)
+  if (fadeIn) {
+    gain.gain.setValueAtTime(0.0001, startAt)
+    gain.gain.linearRampToValueAtTime(peak, startAt + fade)
+  } else {
+    gain.gain.setValueAtTime(peak, startAt)
+  }
+  if (fadeOut) {
+    const releaseAt = Math.max(startAt + fade + 0.001, stopAt - fade)
+    gain.gain.setValueAtTime(peak, releaseAt)
+    gain.gain.linearRampToValueAtTime(0.0001, stopAt)
+  }
   source.connect(gain)
   gain.connect(dest)
   source.start(startAt, Math.max(0, offset), playDur)
-  return { source, gain, stopAt }
+  return { source, gain, stopAt, level }
 }

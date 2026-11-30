@@ -104,6 +104,8 @@ type StoreValue = State & {
   deleteAll: () => void
   addClip: (projectId: string, clip: Clip) => void
   updateClip: (projectId: string, clipId: string, patch: Partial<Clip>) => void
+  /** Swap one clip for others in a single save, e.g. the two halves of a split. */
+  replaceClip: (projectId: string, clipId: string, clips: Clip[]) => void
   removeClip: (projectId: string, clipId: string) => void
   addRecording: (recording: RecordingRecord, buffer?: AudioBuffer) => void
   applyEditorSnapshot: (projectId: string, clips: Clip[], recordings: RecordingRecord[]) => void
@@ -275,6 +277,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ...project,
           updatedAt: Date.now(),
           clips: project.clips.map((clip) => (clip.id === clipId ? { ...clip, ...patch } : clip)),
+        })
+      },
+      replaceClip: (projectId, clipId, clips) => {
+        const project = find(projectId)
+        if (!project) return
+        writeProject({
+          ...project,
+          updatedAt: Date.now(),
+          clips: project.clips.flatMap((clip) => (clip.id === clipId ? clips : [clip])),
         })
       },
       removeClip: (projectId, clipId) => {
