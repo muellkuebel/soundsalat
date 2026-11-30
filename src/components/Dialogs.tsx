@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { THEMES } from '../categories.ts'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { COVERS, DEFAULT_COVER, coverUrl } from '../covers.ts'
 import { formatClock } from '../lib/time.ts'
 import { projectDuration } from '../lib/time.ts'
-import type { Project, ThemeId } from '../types.ts'
+import type { Project } from '../types.ts'
 import { Illustration } from './illustrations.tsx'
 import { canInstall, promptInstall, subscribeInstall } from '../install.ts'
 
@@ -61,10 +61,10 @@ export function NewProjectDialog({
   onCreate,
 }: {
   onClose: () => void
-  onCreate: (title: string, theme: ThemeId) => void
+  onCreate: (title: string, coverId: string) => void
 }) {
   const [title, setTitle] = useState('Mein Salat')
-  const [theme, setTheme] = useState<ThemeId>('skate')
+  const [cover, setCover] = useState(DEFAULT_COVER)
   return (
     <Sheet title="Neues Abenteuer" onClose={onClose}>
       <h2>Wie heißt dein Salat?</h2>
@@ -76,26 +76,39 @@ export function NewProjectDialog({
         aria-label="Name"
         onChange={(event) => setTitle(event.target.value)}
       />
-      <div className="theme-picker">
-        {THEMES.map((item) => (
-          <button
-            type="button"
-            key={item.id}
-            className={item.id === theme ? 'active' : ''}
-            style={{ background: item.color }}
-            aria-label={item.name}
-            aria-pressed={item.id === theme}
-            onClick={() => setTheme(item.id as ThemeId)}
-          >
-            <Illustration name={item.icon} />
-          </button>
-        ))}
+      <p className="picker-label">Such dir ein Bild aus:</p>
+      <div className="cover-picker" role="radiogroup" aria-label="Bild">
+        {COVERS.map((item) => {
+          const on = item.id === cover
+          return (
+            <button
+              type="button"
+              key={item.id}
+              role="radio"
+              className={`cover-choice${on ? ' active' : ''}`}
+              style={{ '--cover': item.color } as CSSProperties}
+              aria-label={item.name}
+              aria-checked={on}
+              onClick={() => setCover(item.id)}
+            >
+              <span className="cover-tile">
+                <img src={coverUrl(item)} alt="" draggable={false} />
+              </span>
+              <span className="cover-name">{item.name}</span>
+              {on ? (
+                <span className="cover-check" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </span>
+              ) : null}
+            </button>
+          )
+        })}
       </div>
       <div className="row-actions">
         <button type="button" className="ghost" onClick={onClose}>
           Abbrechen
         </button>
-        <button type="button" className="primary" onClick={() => onCreate(title, theme)}>
+        <button type="button" className="primary" onClick={() => onCreate(title, cover)}>
           Los geht's!
         </button>
       </div>

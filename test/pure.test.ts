@@ -160,3 +160,21 @@ test('audiobook pages have URL-safe names, a page per mp3, and stay out of the s
   assert.ok(!sw.includes("withBase('hoeren"), 'nothing under hoeren/ is precached')
   assert.ok(sw.includes("UNCACHED = BASE + 'hoeren/'") && sw.includes('if (url.pathname.startsWith(UNCACHED)) return false'))
 })
+
+test('new project pictures are distinct Twemoji files, precached, and old projects fall back to their theme', async () => {
+  const { COVERS, DEFAULT_COVER, coverById, projectCover } = await import('../src/covers.ts')
+  assert.ok(COVERS.length >= 12 && COVERS.length <= 16)
+  assert.equal(new Set(COVERS.map((cover) => cover.id)).size, COVERS.length)
+  assert.ok(coverById(DEFAULT_COVER))
+  const sw = readFileSync(new URL('sw.js', publicDir), 'utf8')
+  const pictures = COVERS.map((cover) => {
+    assert.match(cover.id, /^[a-z]+$/)
+    assert.ok(isCategoryId(cover.theme) && cover.theme !== 'mic', cover.id)
+    assert.ok(sw.includes(`withBase('emoji/cover-${cover.id}.svg')`), `${cover.id} precached`)
+    return readFileSync(new URL(`emoji/cover-${cover.id}.svg`, publicDir), 'utf8')
+  })
+  assert.equal(new Set(pictures).size, pictures.length, 'every picture looks different')
+  assert.equal(projectCover({}), undefined, 'a project from before the pictures keeps its theme art')
+  assert.equal(projectCover({ cover: 'gibtsnicht' }), undefined)
+  assert.equal(projectCover({ cover: 'dino' })?.name, 'Dino')
+})

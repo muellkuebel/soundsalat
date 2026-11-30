@@ -94,6 +94,13 @@ export function Editor({ projectId }: { projectId: string }) {
     scrollRef.current?.scrollTo({ left: 0 })
   }
 
+  /** Back to 0:00. While playing it keeps playing from the start. */
+  function rewind() {
+    scrollRef.current?.scrollTo({ left: 0 })
+    if (playingRef.current) void startPlayback(0)
+    else setTime(0)
+  }
+
   async function startPlayback(from: number) {
     const engine = getEngine()
     engine.unlock()
@@ -518,6 +525,7 @@ export function Editor({ projectId }: { projectId: string }) {
         onRedo={redo}
         onExport={() => void exportMix()}
         onStop={stopAll}
+        onRewind={rewind}
         onTogglePlay={togglePlay}
         onVolumeStart={() => {
           if (volumeMark.current || !selected) return
@@ -540,18 +548,6 @@ export function Editor({ projectId }: { projectId: string }) {
           getEngine().setClipVolume(selected.id, value)
         }}
         onPreview={() => void previewSelected()}
-        onDuplicate={() => {
-          if (!selected) return
-          remember()
-          const copy: Clip = {
-            ...selected,
-            id: uid(),
-            startTime: snapTime(selected.startTime + clipLength(selected) + 0.1),
-            locked: false,
-          }
-          store.addClip(story.id, copy)
-          setSelectedId(copy.id)
-        }}
         onLock={() => {
           if (!selected) return
           remember()

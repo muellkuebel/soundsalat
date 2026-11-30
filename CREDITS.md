@@ -213,3 +213,7 @@ These pictures are from [Twemoji](https://github.com/twitter/twemoji) 14.0.2 by 
 
 The English Christmas audiobooks were written for the class and read aloud with Microsoft Edge neural text-to-speech voices (edge-tts).
 They are not part of the sound library.
+
+## Project pictures (`public/emoji/cover-*.svg`)
+
+The 16 pictures for new projects are Twemoji 14.0.2 (c) Twitter, Inc. and other contributors, CC BY 4.0, like the sound pictures.

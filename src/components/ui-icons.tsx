@@ -22,16 +22,16 @@ const icons = {
   ),
   stop: <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />,
   play: <path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" />,
+  start: (
+    <>
+      <rect x="5" y="5.5" width="3.2" height="13" rx="1" fill="currentColor" />
+      <path d="M19.5 5.5v13l-10-6.5 10-6.5Z" fill="currentColor" />
+    </>
+  ),
   pause: (
     <>
       <rect x="7" y="5" width="3.2" height="14" rx="1" fill="currentColor" />
       <rect x="13.8" y="5" width="3.2" height="14" rx="1" fill="currentColor" />
-    </>
-  ),
-  copy: (
-    <>
-      <rect x="8" y="8" width="11" height="11" rx="2" {...common} />
-      <path d="M6 15.5V6.5A1.5 1.5 0 0 1 7.5 5H15" {...common} />
     </>
   ),
   lock: (

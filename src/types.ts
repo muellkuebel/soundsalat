@@ -64,6 +64,8 @@ export type Project = {
   id: string
   title: string
   theme: ThemeId
+  /** Picture chosen when the project was made (see covers.ts). Older projects have none. */
+  cover?: string
   createdAt: number
   updatedAt: number
   clips: Clip[]

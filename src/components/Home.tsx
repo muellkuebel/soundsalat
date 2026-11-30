@@ -4,7 +4,7 @@ import { downloadBlob } from '../audio/exportWav.ts'
 import { categoryById } from '../categories.ts'
 import { formatClock, projectDuration } from '../lib/time.ts'
 import { useStore } from '../store.tsx'
-import type { Project, ThemeId } from '../types.ts'
+import type { Project } from '../types.ts'
 import {
   ConfirmDialog,
   HelpDialog,
@@ -14,6 +14,7 @@ import {
   RenameDialog,
 } from './Dialogs.tsx'
 import { Illustration } from './illustrations.tsx'
+import { coverUrl, projectCover } from '../covers.ts'
 import { Logo } from './Logo.tsx'
 
 type Dialog =
@@ -97,9 +98,9 @@ export function Home() {
       {dialog?.type === 'new' ? (
         <NewProjectDialog
           onClose={() => setDialog(null)}
-          onCreate={(title, theme: ThemeId) => {
+          onCreate={(title, coverId) => {
             setDialog(null)
-            store.createProject(title, theme)
+            store.createProject(title, coverId)
           }}
         />
       ) : null}
@@ -171,6 +172,7 @@ export function Home() {
 
 function ProjectCard({ project, onOpen, onMenu }: { project: Project; onOpen: () => void; onMenu: () => void }) {
   const theme = categoryById(project.theme)
+  const cover = projectCover(project)
   return (
     <button
       type="button"
@@ -216,9 +218,9 @@ function ProjectCard({ project, onOpen, onMenu }: { project: Project; onOpen: ()
         window.addEventListener('pointercancel', clear)
       }}
     >
-      <div className="card-art" style={{ background: theme.color }}>
+      <div className="card-art" style={{ background: cover?.color ?? theme.color }}>
         <span className="art-blob">
-          <Illustration name={theme.icon} />
+          {cover ? <img className="cover-art" src={coverUrl(cover)} alt="" draggable={false} /> : <Illustration name={theme.icon} />}
         </span>
       </div>
       <div className="card-meta">

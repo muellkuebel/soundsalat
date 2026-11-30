@@ -1,4 +1,4 @@
-const CACHE = 'soundsalat-v10'
+const CACHE = 'soundsalat-v11'
 const BASE = '/soundsalat/'
 
 function withBase(path) {
@@ -27,6 +27,22 @@ const PRECACHE = [
   withBase('tabs/skate.svg'),
   withBase('tabs/christmas.svg'),
   withBase('tabs/ambience.svg'),
+  withBase('emoji/cover-stern.svg'),
+  withBase('emoji/cover-herz.svg'),
+  withBase('emoji/cover-rakete.svg'),
+  withBase('emoji/cover-katze.svg'),
+  withBase('emoji/cover-hund.svg'),
+  withBase('emoji/cover-dino.svg'),
+  withBase('emoji/cover-einhorn.svg'),
+  withBase('emoji/cover-tannenbaum.svg'),
+  withBase('emoji/cover-schneemann.svg'),
+  withBase('emoji/cover-gespenst.svg'),
+  withBase('emoji/cover-burg.svg'),
+  withBase('emoji/cover-fussball.svg'),
+  withBase('emoji/cover-regenbogen.svg'),
+  withBase('emoji/cover-musik.svg'),
+  withBase('emoji/cover-roboter.svg'),
+  withBase('emoji/cover-sonne.svg'),
 ]
 
 // Audiobook player pages and their long mp3s (reached via QR codes) stay out of the app cache.

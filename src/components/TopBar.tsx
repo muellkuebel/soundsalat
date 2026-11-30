@@ -15,11 +15,11 @@ export function TopBar({
   onRedo,
   onExport,
   onStop,
+  onRewind,
   onTogglePlay,
   onVolumeStart,
   onVolume,
   onPreview,
-  onDuplicate,
   onLock,
   onTrim,
   onDelete,
@@ -37,11 +37,11 @@ export function TopBar({
   onRedo: () => void
   onExport: () => void
   onStop: () => void
+  onRewind: () => void
   onTogglePlay: () => void
   onVolumeStart: () => void
   onVolume: (value: number) => void
   onPreview: () => void
-  onDuplicate: () => void
   onLock: () => void
   onTrim: () => void
   onDelete: () => void
@@ -57,6 +57,9 @@ export function TopBar({
         <IconButton label="Wiederholen" name="redo" tone="light" disabled={!canRedo} onClick={onRedo} />
         <button type="button" className="transport stop" aria-label="Stopp" onClick={onStop}>
           <UiIcon name="stop" />
+        </button>
+        <button type="button" className="transport rewind" aria-label="Zum Anfang" data-transport="rewind" onClick={onRewind}>
+          <UiIcon name="start" />
         </button>
         <button
           type="button"
@@ -90,7 +93,6 @@ export function TopBar({
           />
         </label>
         <IconButton label="Ton anhören" name="play" disabled={idle} onClick={onPreview} />
-        <IconButton label="Duplizieren" name="copy" disabled={idle} onClick={onDuplicate} />
         <IconButton label={locked ? 'Entsperren' : 'Sperren'} name={locked ? 'lock' : 'unlock'} disabled={idle} onClick={onLock} />
         <IconButton label="Zuschneiden" name="scissors" disabled={idle || locked} onClick={onTrim} />
         <IconButton label="Löschen" name="trash" tone="danger" disabled={idle || locked} onClick={onDelete} />

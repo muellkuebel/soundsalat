@@ -13,7 +13,8 @@ import {
   saveRecording,
 } from './db.ts'
 import { isUntouchedDemo } from './seed.ts'
-import type { Clip, Project, RecordingRecord, ThemeId } from './types.ts'
+import type { Clip, Project, RecordingRecord } from './types.ts'
+import { coverById, DEFAULT_COVER } from './covers.ts'
 import { uid } from './lib/time.ts'
 
 type State = {
@@ -97,7 +98,7 @@ type StoreValue = State & {
   sounds: ReturnType<typeof getSounds>
   openProject: (id: string) => void
   goHome: () => void
-  createProject: (title: string, theme: ThemeId) => string
+  createProject: (title: string, coverId: string) => string
   renameProject: (id: string, title: string) => void
   deleteProject: (id: string) => void
   deleteAll: () => void
@@ -228,12 +229,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       sounds: getSounds(),
       openProject: (id) => dispatch({ type: 'open', id }),
       goHome: () => dispatch({ type: 'home' }),
-      createProject: (title, theme) => {
+      createProject: (title, coverId) => {
         const now = Date.now()
+        const cover = coverById(coverId) ?? coverById(DEFAULT_COVER)!
         const project: Project = {
           id: uid(),
           title: title.trim().slice(0, 24) || 'Mein Salat',
-          theme,
+          theme: cover.theme,
+          cover: cover.id,
           createdAt: now,
           updatedAt: now,
           clips: [],
