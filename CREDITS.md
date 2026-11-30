@@ -208,3 +208,8 @@ Sound tiles and timeline clips use colorful flat icons in `public/emoji/`.
 Category tabs use the same style, in `public/tabs/`: microphone, jack-o'-lantern, castle, fire, crown, soccer ball, clown face, pirate flag, rocket, skateboard, Christmas tree, and sun behind rain cloud.
 These pictures are from [Twemoji](https://github.com/twitter/twemoji) 14.0.2 by Twitter, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 `princess-glocke.svg` and `princess-glanz.svg` are original drawings for this app so those two sounds do not share an icon with another clip.
+
+## Hörbücher (`public/hoeren/`)
+
+The English Christmas audiobooks were written for the class and read aloud with Microsoft Edge neural text-to-speech voices (edge-tts).
+They are not part of the sound library.

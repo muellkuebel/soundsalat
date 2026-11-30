@@ -1,4 +1,4 @@
-const CACHE = 'soundsalat-v9'
+const CACHE = 'soundsalat-v10'
 const BASE = '/soundsalat/'
 
 function withBase(path) {
@@ -29,7 +29,11 @@ const PRECACHE = [
   withBase('tabs/ambience.svg'),
 ]
 
+// Audiobook player pages and their long mp3s (reached via QR codes) stay out of the app cache.
+const UNCACHED = BASE + 'hoeren/'
+
 function inApp(url) {
+  if (url.pathname.startsWith(UNCACHED)) return false
   return url.pathname === '/soundsalat' || url.pathname.startsWith(BASE)
 }
 

@@ -142,3 +142,10 @@ To add more recordings:
 - `npm run dev:https` uses a self-signed certificate. The tablet has to trust it before the microphone works.
 - Installed apps ask for landscape, but the browser can still be rotated. Portrait shows a hint and keeps the same controls.
 - A device with no microphone, or a denied permission, can still build stories from the built-in sounds. The record panel explains the problem in German.
+
+## Hörbücher (QR-Codes)
+
+`public/hoeren/` holds the English Christmas audiobooks for grade 4: 22 long and 22 short stories, each with its own player page (`hoeren/<slug>.html`).
+The printed QR codes on the worksheets point to those pages, and `hoeren/` has an overview of all of them.
+`scripts/build-hoeren.py` copies the mp3s from the class folder and writes the pages and `stories.json`.
+The service worker ignores `hoeren/`, so these files never go into the app cache.

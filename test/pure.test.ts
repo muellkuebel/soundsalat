@@ -145,3 +145,18 @@ test('christmas has sleigh bells and snow steps, ambience clips are long', () =>
   assert.ok(ambience.length >= 8)
   for (const clip of ambience) assert.ok(clip.duration >= 8, `${clip.id} long enough`)
 })
+
+test('audiobook pages have URL-safe names, a page per mp3, and stay out of the service worker cache', () => {
+  const stories = JSON.parse(readFileSync(new URL('hoeren/stories.json', publicDir), 'utf8')) as { slug: string; url: string }[]
+  assert.equal(stories.length, 44)
+  for (const story of stories) {
+    assert.match(story.slug, /^[a-z0-9-]+$/)
+    assert.ok(existsSync(new URL(`hoeren/${story.slug}.mp3`, publicDir)), story.slug)
+    const page = readFileSync(new URL(`hoeren/${story.slug}.html`, publicDir), 'utf8')
+    assert.ok(page.includes(`src="${story.slug}.mp3"`) && page.includes('<audio'), story.slug)
+    assert.equal(story.url, `https://muellkuebel.github.io/soundsalat/hoeren/${story.slug}.html`)
+  }
+  const sw = readFileSync(new URL('sw.js', publicDir), 'utf8')
+  assert.ok(!sw.includes("withBase('hoeren"), 'nothing under hoeren/ is precached')
+  assert.ok(sw.includes("UNCACHED = BASE + 'hoeren/'") && sw.includes('if (url.pathname.startsWith(UNCACHED)) return false'))
+})
