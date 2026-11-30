@@ -13,6 +13,7 @@ import { SoundIcon } from './SoundIcon.tsx'
 import { Minimap, Timeline } from './Timeline.tsx'
 import { TopBar } from './TopBar.tsx'
 import { initialSplit, splitClip } from '../lib/split.ts'
+import { freeLane } from '../lib/lanes.ts'
 import { TrimModal } from './TrimModal.tsx'
 
 type MoveDrag = {
@@ -23,18 +24,6 @@ type MoveDrag = {
   startX: number
   startY: number
   moved: boolean
-}
-
-function freeLane(clips: Clip[], start: number, duration: number) {
-  for (let lane = 0; lane < LANES; lane++) {
-    const overlap = clips.some((clip) => {
-      if (clip.lane !== lane) return false
-      const end = clip.startTime + clipLength(clip)
-      return clip.startTime < start + duration && end > start
-    })
-    if (!overlap) return lane
-  }
-  return 0
 }
 
 export function Editor({ projectId }: { projectId: string }) {
@@ -64,6 +53,8 @@ export function Editor({ projectId }: { projectId: string }) {
   const rememberRef = useRef<() => void>(() => {})
   const scrollRef = useRef<HTMLDivElement>(null)
   const playheadRef = useRef(0)
+  /** Playhead when the record button was pressed. */
+  const recordAtRef = useRef<number | null>(null)
   const playingRef = useRef(false)
   const dragRef = useRef<MoveDrag | null>(null)
   const scrubbing = useRef(false)
@@ -592,7 +583,26 @@ export function Editor({ projectId }: { projectId: string }) {
           scrubbing.current = false
         }}
         onScroll={() => setScrollLeft(scrollRef.current?.scrollLeft ?? 0)}
-        onBackground={() => setSelectedId(null)}
+        onBackground={(event) => {
+          setSelectedId(null)
+          // A short tap (not a swipe to scroll) on an empty spot moves the playhead there.
+          const startX = event.clientX
+          const startY = event.clientY
+          const startedAt = performance.now()
+          const up = (ev: PointerEvent) => {
+            window.removeEventListener('pointerup', up)
+            window.removeEventListener('pointercancel', cancel)
+            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 10 || performance.now() - startedAt > 600) return
+            const hit = locate(ev.clientX, ev.clientY)
+            if (hit?.over) seek(snapTime(hit.time))
+          }
+          const cancel = () => {
+            window.removeEventListener('pointerup', up)
+            window.removeEventListener('pointercancel', cancel)
+          }
+          window.addEventListener('pointerup', up)
+          window.addEventListener('pointercancel', cancel)
+        }}
       />
       <Dock
         category={category}
@@ -610,7 +620,10 @@ export function Editor({ projectId }: { projectId: string }) {
           const lane = freeLane(projectRef.current?.clips ?? [], playheadRef.current, durationHint)
           void place(soundId, lane, playheadRef.current)
         }}
-        onEngageRecord={pause}
+        onEngageRecord={() => {
+          pause()
+          recordAtRef.current = playheadRef.current
+        }}
         onSaveRecording={(blob, buffer) => {
           remember()
           const count = recordings.length + 1
@@ -626,11 +639,14 @@ export function Editor({ projectId }: { projectId: string }) {
             },
             buffer,
           )
+          // The recording goes where the playhead was when recording started.
+          const at = recordAtRef.current ?? playheadRef.current
+          recordAtRef.current = null
           const clip: Clip = {
             id: uid(),
             soundId: `rec:${id}`,
-            lane: freeLane(story.clips, playheadRef.current, buffer.duration),
-            startTime: snapTime(playheadRef.current),
+            lane: freeLane(projectRef.current?.clips ?? story.clips, at, buffer.duration),
+            startTime: snapTime(at),
             trimStart: 0,
             trimEnd: buffer.duration,
             volume: 1,

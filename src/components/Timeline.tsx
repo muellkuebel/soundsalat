@@ -35,7 +35,7 @@ export function Timeline({
   onPlayheadPointerMove: (event: ReactPointerEvent) => void
   onPlayheadPointerUp: (event: ReactPointerEvent) => void
   onScroll: () => void
-  onBackground: () => void
+  onBackground: (event: ReactPointerEvent) => void
 }) {
   const width = GUTTER + seconds * PPS + 48
   return (

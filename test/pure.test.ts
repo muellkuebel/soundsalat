@@ -244,3 +244,13 @@ test('effects play quieter than voices, quiet voices are lifted but not clipped'
   const effectLevel = 0.158 * EFFECT_GAIN
   assert.ok(voiceLevel > effectLevel * 1.5, `${voiceLevel} vs ${effectLevel}`)
 })
+
+test('a new sound or recording at the playhead goes to the first free lane at that time', async () => {
+  const { freeLane } = await import('../src/lib/lanes.ts')
+  const clip = (lane: number, startTime: number, length: number): Clip => ({ id: `${lane}-${startTime}`, soundId: 'rec:a', lane, startTime, trimStart: 0, trimEnd: length, volume: 1, locked: false })
+  const first = clip(0, 0, 4)
+  assert.equal(freeLane([first], 6, 2), 0, 'after the first recording: same lane')
+  assert.equal(freeLane([first], 2.5, 2), 1, 'overlapping the first: next lane, same time')
+  assert.equal(freeLane([first, clip(1, 2, 3)], 3, 1), 2)
+  assert.equal(freeLane([first], 4, 1), 0, 'touching the end is fine')
+})
