@@ -31,7 +31,7 @@ def german_titles(stories: Path) -> dict[int, str]:
     out = {}
     for block in stories.read_text().split("### ")[1:]:
         parts = [p.strip() for p in block.strip().split("\n")[0].split("|")]
-        out[int(parts[0])] = parts[1]
+        out[int(parts[0])] = parts[2]
     return out
 
 
