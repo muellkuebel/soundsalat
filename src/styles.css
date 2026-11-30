@@ -175,13 +175,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--lettuce-dee
 .icon-btn:disabled { opacity: 0.38; }
 .icon-btn:active:not(:disabled) { transform: scale(0.96); }
 .menu-btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-  min-width: 58px; min-height: 52px; padding: 4px 8px; border-radius: 16px;
-  background: #243024; color: white; font-weight: 700; font-size: 12px; line-height: 1; flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  min-width: 84px; min-height: 58px; padding: 0 16px; border-radius: 16px;
+  background: #243024; color: white; font-weight: 800; font-size: 19px; letter-spacing: .01em; line-height: 1; flex: 0 0 auto;
 }
-.menu-btn .ui-icon { width: 20px; height: 20px; }
-.menu-btn { gap: 2px; min-height: 58px; }
-.menu-house { width: 32px; height: 32px; display: block; pointer-events: none; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35)); }
 .transport {
   width: clamp(58px, 8vmin, 76px); height: clamp(58px, 8vmin, 76px); border-radius: 50%;
   color: white; display: grid; place-items: center; flex: 0 0 auto;

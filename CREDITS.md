@@ -209,5 +209,3 @@ They are not part of the sound library.
 ## Project pictures (`public/emoji/cover-*.svg`)
 
 The 16 pictures for new projects are Twemoji 14.0.2 (c) Twitter, Inc. and other contributors, CC BY 4.0, like the sound pictures.
-
-The house on the "Menü" button (`public/icons/home.svg`) is Twemoji 14.0.2 🏠, CC BY 4.0, like the other pictures.
