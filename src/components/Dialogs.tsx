@@ -4,6 +4,8 @@ import { formatClock } from '../lib/time.ts'
 import { projectDuration } from '../lib/time.ts'
 import type { Project } from '../types.ts'
 import { Illustration } from './illustrations.tsx'
+import { UiIcon } from './ui-icons.tsx'
+import { blurField } from '../lib/focus.ts'
 import { canInstall, promptInstall, subscribeInstall } from '../install.ts'
 
 function Sheet({
@@ -11,20 +13,49 @@ function Sheet({
   children,
   onClose,
   wide,
+  keepOpen,
 }: {
   title: string
   children: ReactNode
   onClose?: () => void
   wide?: boolean
+  /** Dialogs with a text field: a tap outside only hides the keyboard, it never closes the dialog. */
+  keepOpen?: boolean
 }) {
+  useEffect(() => {
+    if (!onClose) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
   return (
-    <div className="backdrop" role="presentation" onPointerDown={onClose}>
+    <div
+      className="backdrop"
+      role="presentation"
+      data-keep-open={keepOpen ? '' : undefined}
+      onPointerDown={(event) => {
+        if (event.target !== event.currentTarget) return
+        if (keepOpen) {
+          event.preventDefault()
+          blurField()
+        } else {
+          onClose?.()
+        }
+      }}
+    >
       <div
         className={`sheet ${wide ? 'wide' : ''}`}
         role="dialog"
         aria-label={title}
         onPointerDown={(event) => event.stopPropagation()}
       >
+        {keepOpen && onClose ? (
+          <button type="button" className="sheet-close" aria-label="Schließen" onClick={onClose}>
+            <UiIcon name="close" />
+          </button>
+        ) : null}
         {children}
       </div>
     </div>
@@ -66,7 +97,7 @@ export function NewProjectDialog({
   const [title, setTitle] = useState('Mein Salat')
   const [cover, setCover] = useState(DEFAULT_COVER)
   return (
-    <Sheet title="Neues Abenteuer" onClose={onClose}>
+    <Sheet title="Neues Abenteuer" onClose={onClose} keepOpen>
       <h2>Wie heißt dein Salat?</h2>
       <input
         className="name-input"
@@ -127,7 +158,7 @@ export function RenameDialog({
 }) {
   const [title, setTitle] = useState(project.title)
   return (
-    <Sheet title="Umbenennen" onClose={onClose}>
+    <Sheet title="Umbenennen" onClose={onClose} keepOpen>
       <h2>Neuer Name</h2>
       <input
         className="name-input"

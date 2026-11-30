@@ -1,4 +1,4 @@
-const CACHE = 'soundsalat-v12'
+const CACHE = 'soundsalat-v13'
 const BASE = '/soundsalat/'
 
 function withBase(path) {

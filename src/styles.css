@@ -427,6 +427,13 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--lettuce-dee
   width: 100%; border: none; background: #f3f7ee; border-radius: 16px; padding: 14px 16px;
   font-size: 28px; font-weight: 700;
 }
+.sheet { position: relative; }
+.sheet-close {
+  position: absolute; top: 12px; right: 12px; width: 52px; height: 52px; border-radius: 50%;
+  background: #eef6e6; color: var(--ink, #24402a); display: grid; place-items: center;
+}
+.sheet-close .ui-icon { width: 26px; height: 26px; }
+.sheet-close + h2 { padding-right: 60px; }
 .picker-label { margin: 14px 0 2px; font-weight: 700; color: #4b6a3c; }
 .cover-picker {
   display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px 8px; margin: 8px 0 16px;
