@@ -254,3 +254,18 @@ test('a new sound or recording at the playhead goes to the first free lane at th
   assert.equal(freeLane([first, clip(1, 2, 3)], 3, 1), 2)
   assert.equal(freeLane([first], 4, 1), 0, 'touching the end is fine')
 })
+
+test('removed Weihnachten sounds are gone from the library, other categories keep theirs', () => {
+  const removed = ['weinen', 'kueche', 'milch', 'boden', 'schwereschritte', 'zugglocke', 'muenzen', 'kiste'].map((id) => `christmas-${id}`)
+  const ids = manifestClips.map((clip) => clip.id)
+  for (const id of removed) {
+    assert.ok(!ids.includes(id), id)
+    assert.ok(!existsSync(new URL(`emoji/${id}.svg`, publicDir)), `${id} picture`)
+  }
+  const christmasNames = manifestClips.filter((clip) => clip.category === 'christmas').map((clip) => clip.name)
+  for (const name of ['Weinen', 'Küchengeräusche', 'Milch im Eimer', 'Knarrender Boden', 'Schwere Schritte', 'Glocke vom Spielzeugzug', 'Münzen', 'Kiste öffnen']) {
+    assert.ok(!christmasNames.includes(name), name)
+  }
+  assert.ok(ids.includes('circus-muenzen') && ids.includes('pirates-muenzen'), 'Münzen stays in Zirkus and Piraten')
+  assert.ok(existsSync(new URL('emoji/unknown.svg', publicDir)), 'fallback picture for removed sounds')
+})

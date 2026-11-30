@@ -1,4 +1,4 @@
-const CACHE = 'soundsalat-v14'
+const CACHE = 'soundsalat-v15'
 const BASE = '/soundsalat/'
 
 function withBase(path) {
@@ -63,6 +63,7 @@ self.addEventListener('install', (event) => {
         if (manifest.ok) {
           const data = await manifest.json()
           urls.push(withBase('emoji/mic.svg'))
+          urls.push(withBase('emoji/unknown.svg'))
           for (const clip of data.clips || []) {
             if (clip && typeof clip.file === 'string') urls.push(withBase('sounds/' + clip.file.replace(/^\/+/, '')))
             if (clip && typeof clip.id === 'string') urls.push(withBase('emoji/' + clip.id + '.svg'))

@@ -112,7 +112,6 @@ If a file cannot be loaded, the app plays a short synthesized stand-in instead.
 | `christmas-familielacht` | Familie lacht | `public/sounds/christmas/christmas-familielacht.mp3` | Eneasz, Kalibrk and Iamgiorgio, mixed | CC0 1.0 Universal (public domain) | https://freesound.org/people/Eneasz/sounds/119459/, https://freesound.org/people/Kalibrk/sounds/433921/, https://freesound.org/people/Iamgiorgio/sounds/371342/ |
 | `christmas-tiefeslachen` | Tiefes Lachen | `public/sounds/christmas/christmas-tiefeslachen.mp3` | Eneasz | CC0 1.0 Universal (public domain) | https://freesound.org/people/Eneasz/sounds/119459/ |
 | `christmas-oh` | Oh! | `public/sounds/christmas/christmas-oh.mp3` | Reitanna | CC0 1.0 Universal (public domain) | https://freesound.org/people/Reitanna/sounds/242677/ |
-| `christmas-weinen` | Weinen | `public/sounds/christmas/christmas-weinen.mp3` | marcolo91 | CC0 1.0 Universal (public domain) | https://freesound.org/people/marcolo91/sounds/156098/ |
 | `christmas-niesen` | Niesen | `public/sounds/christmas/christmas-niesen.mp3` | moxobna | CC0 1.0 Universal (public domain) | https://freesound.org/people/moxobna/sounds/54505/ |
 | `christmas-schnarchen` | Schnarchen | `public/sounds/christmas/christmas-schnarchen.mp3` | bsmacbride | CC0 1.0 Universal (public domain) | https://freesound.org/people/bsmacbride/sounds/108519/ |
 | `christmas-stoehnen` | Stöhnen | `public/sounds/christmas/christmas-stoehnen.mp3` | iggy1345 | CC0 1.0 Universal (public domain) | https://freesound.org/people/iggy1345/sounds/103072/ |
@@ -146,8 +145,6 @@ If a file cannot be loaded, the app plays a short synthesized stand-in instead.
 | `christmas-ruehren` | Rühren | `public/sounds/christmas/christmas-ruehren.mp3` | KidsCastTechy | CC0 1.0 Universal (public domain) | https://freesound.org/people/KidsCastTechy/sounds/42812/ |
 | `christmas-ofentuer` | Ofentür | `public/sounds/christmas/christmas-ofentuer.mp3` | FenrirFangs | CC0 1.0 Universal (public domain) | https://freesound.org/people/FenrirFangs/sounds/234735/ |
 | `christmas-kuechenwecker` | Küchenwecker | `public/sounds/christmas/christmas-kuechenwecker.mp3` | Soundsalat (own synthesis) | CC0 1.0 Universal (public domain) | own synthesis |
-| `christmas-kueche` | Küchengeräusche | `public/sounds/christmas/christmas-kueche.mp3` | megahope | CC0 1.0 Universal (public domain) | https://freesound.org/people/megahope/sounds/829283/ |
-| `christmas-milch` | Milch im Eimer | `public/sounds/christmas/christmas-milch.mp3` | Denis Chapon | CC0 1.0 Universal (public domain) | https://freesound.org/people/Denis%20Chapon/sounds/191823/ |
 | `christmas-dose` | Dosendeckel | `public/sounds/christmas/christmas-dose.mp3` | Mrthenoronha | CC0 1.0 Universal (public domain) | https://freesound.org/people/Mrthenoronha/sounds/371704/ |
 | `christmas-uhr` | Uhr tickt | `public/sounds/christmas/christmas-uhr.mp3` | olver | CC0 1.0 Universal (public domain) | https://freesound.org/people/olver/sounds/130388/ |
 | `christmas-telefon` | Telefon klingelt | `public/sounds/christmas/christmas-telefon.mp3` | Soundsalat (own synthesis) | CC0 1.0 Universal (public domain) | own synthesis |
@@ -155,16 +152,11 @@ If a file cannot be loaded, the app plays a short synthesized stand-in instead.
 | `christmas-fenster` | Klopfen am Fenster | `public/sounds/christmas/christmas-fenster.mp3` | EugeneEverett | CC0 1.0 Universal (public domain) | https://freesound.org/people/EugeneEverett/sounds/596517/ |
 | `christmas-tuer` | Tür geht auf | `public/sounds/christmas/christmas-tuer.mp3` | Anthousai | CC0 1.0 Universal (public domain) | https://freesound.org/people/Anthousai/sounds/398750/ |
 | `christmas-knarrtuer` | Knarrende Tür | `public/sounds/christmas/christmas-knarrtuer.mp3` | HowardV | CC0 1.0 Universal (public domain) | https://freesound.org/people/HowardV/sounds/393801/ |
-| `christmas-boden` | Knarrender Boden | `public/sounds/christmas/christmas-boden.mp3` | miekyj | CC0 1.0 Universal (public domain) | https://freesound.org/people/miekyj/sounds/326460/ |
 | `christmas-treppe` | Schritte auf der Treppe | `public/sounds/christmas/christmas-treppe.mp3` | LukeUPF | CC0 1.0 Universal (public domain) | https://freesound.org/people/LukeUPF/sounds/233065/ |
-| `christmas-schwereschritte` | Schwere Schritte | `public/sounds/christmas/christmas-schwereschritte.mp3` | rubberduck (footstep), processed here | CC0 1.0 Universal (public domain) | https://opengameart.org/content/100-cc0-sfx-2 |
 | `christmas-rennen` | Rennende Schritte | `public/sounds/christmas/christmas-rennen.mp3` | Rudmer_Rotteveel | CC0 1.0 Universal (public domain) | https://freesound.org/people/Rudmer_Rotteveel/sounds/316923/ |
 | `christmas-vorhang` | Vorhang | `public/sounds/christmas/christmas-vorhang.mp3` | BraveFrog | CC0 1.0 Universal (public domain) | https://freesound.org/people/BraveFrog/sounds/347237/ |
 | `christmas-schulglocke` | Schulglocke | `public/sounds/christmas/christmas-schulglocke.mp3` | Soundsalat (own synthesis) | CC0 1.0 Universal (public domain) | own synthesis |
 | `christmas-ladenglocke` | Türglocke im Laden | `public/sounds/christmas/christmas-ladenglocke.mp3` | ryuuzan | CC0 1.0 Universal (public domain) | https://freesound.org/people/ryuuzan/sounds/192761/ |
-| `christmas-zugglocke` | Glocke vom Spielzeugzug | `public/sounds/christmas/christmas-zugglocke.mp3` | FuriousGinger | CC0 1.0 Universal (public domain) | https://freesound.org/people/FuriousGinger/sounds/196631/ |
-| `christmas-muenzen` | Münzen | `public/sounds/circus/circus-muenzen.mp3` | same file as `circus-muenzen` | CC0 1.0 Universal (public domain) | see `circus-muenzen` |
-| `christmas-kiste` | Kiste öffnen | `public/sounds/christmas/christmas-kiste.mp3` | newagesoup | CC0 1.0 Universal (public domain) | https://freesound.org/people/newagesoup/sounds/364740/ |
 | `christmas-sack` | Rascheln im Sack | `public/sounds/christmas/christmas-sack.mp3` | Caitlin_100 | CC0 1.0 Universal (public domain) | https://freesound.org/people/Caitlin_100/sounds/365520/ |
 | `christmas-papierreisst` | Papier reißt | `public/sounds/christmas/christmas-papierreisst.mp3` | keweldog | CC0 1.0 Universal (public domain) | https://freesound.org/people/keweldog/sounds/181773/ |
 | `christmas-schere` | Schere schneidet | `public/sounds/christmas/christmas-schere.mp3` | aldenroth2 | CC0 1.0 Universal (public domain) | https://freesound.org/people/aldenroth2/sounds/272035/ |

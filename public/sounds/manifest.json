@@ -842,14 +842,6 @@
       "duration": 1.07
     },
     {
-      "id": "christmas-weinen",
-      "name": "Weinen",
-      "category": "christmas",
-      "icon": "heart",
-      "file": "christmas/christmas-weinen.mp3",
-      "duration": 1.75
-    },
-    {
       "id": "christmas-niesen",
       "name": "Niesen",
       "category": "christmas",
@@ -1114,22 +1106,6 @@
       "duration": 2.27
     },
     {
-      "id": "christmas-kueche",
-      "name": "Küchengeräusche",
-      "category": "christmas",
-      "icon": "note",
-      "file": "christmas/christmas-kueche.mp3",
-      "duration": 8.05
-    },
-    {
-      "id": "christmas-milch",
-      "name": "Milch im Eimer",
-      "category": "christmas",
-      "icon": "wave",
-      "file": "christmas/christmas-milch.mp3",
-      "duration": 4.55
-    },
-    {
       "id": "christmas-dose",
       "name": "Dosendeckel",
       "category": "christmas",
@@ -1186,28 +1162,12 @@
       "duration": 4.55
     },
     {
-      "id": "christmas-boden",
-      "name": "Knarrender Boden",
-      "category": "christmas",
-      "icon": "castle",
-      "file": "christmas/christmas-boden.mp3",
-      "duration": 3.19
-    },
-    {
       "id": "christmas-treppe",
       "name": "Schritte auf der Treppe",
       "category": "christmas",
       "icon": "drum",
       "file": "christmas/christmas-treppe.mp3",
       "duration": 4.55
-    },
-    {
-      "id": "christmas-schwereschritte",
-      "name": "Schwere Schritte",
-      "category": "christmas",
-      "icon": "drum",
-      "file": "christmas/christmas-schwereschritte.mp3",
-      "duration": 2.95
     },
     {
       "id": "christmas-rennen",
@@ -1240,30 +1200,6 @@
       "icon": "bell",
       "file": "christmas/christmas-ladenglocke.mp3",
       "duration": 0.97
-    },
-    {
-      "id": "christmas-zugglocke",
-      "name": "Glocke vom Spielzeugzug",
-      "category": "christmas",
-      "icon": "bell",
-      "file": "christmas/christmas-zugglocke.mp3",
-      "duration": 3.03
-    },
-    {
-      "id": "christmas-muenzen",
-      "name": "Münzen",
-      "category": "christmas",
-      "icon": "note",
-      "file": "circus/circus-muenzen.mp3",
-      "duration": 0.65
-    },
-    {
-      "id": "christmas-kiste",
-      "name": "Kiste öffnen",
-      "category": "christmas",
-      "icon": "note",
-      "file": "christmas/christmas-kiste.mp3",
-      "duration": 0.91
     },
     {
       "id": "christmas-sack",

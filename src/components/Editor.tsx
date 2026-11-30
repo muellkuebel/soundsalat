@@ -466,7 +466,11 @@ export function Editor({ projectId }: { projectId: string }) {
     store.showToast('Wird gemischt …')
     try {
       const buffers = new Map<string, AudioBuffer>()
-      for (const clip of current.clips) buffers.set(clip.soundId, await getBuffer(clip.soundId))
+      for (const clip of current.clips) {
+        // Sounds that are no longer in the library are left out instead of stopping the export.
+        const buffer = await getBuffer(clip.soundId).catch(() => null)
+        if (buffer) buffers.set(clip.soundId, buffer)
+      }
       const blob = await renderProjectWav(current.clips, buffers)
       const file = new File([blob], `${safeFileBase(current.title)}.wav`, { type: 'audio/wav' })
       if (navigator.canShare?.({ files: [file] })) {

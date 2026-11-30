@@ -280,20 +280,16 @@ AMBIENCE = [
 # ---------- sounds for the Weihnachts-Hörbücher (story list) ----------
 # Freesound CC0 sounds used by the story tiles: id -> (user, HQ preview URL)
 FS_PICKS = {
-    '196631': ('FuriousGinger', 'https://cdn.freesound.org/previews/196/196631_2013714-hq.mp3'),
     '54505': ('moxobna', 'https://cdn.freesound.org/previews/54/54505_43834-hq.mp3'),
     '108519': ('bsmacbride', 'https://cdn.freesound.org/previews/108/108519_1338699-hq.mp3'),
-    '156098': ('marcolo91', 'https://cdn.freesound.org/previews/156/156098_2365601-hq.mp3'),
     '239006': ('squashy555', 'https://cdn.freesound.org/previews/239/239006_1149179-hq.mp3'),
     '267930': ('anagar', 'https://cdn.freesound.org/previews/267/267930_2198771-hq.mp3'),
     '250133': ('FngerSounds', 'https://cdn.freesound.org/previews/250/250133_4149794-hq.mp3'),
     '234735': ('FenrirFangs', 'https://cdn.freesound.org/previews/234/234735_3635427-hq.mp3'),
-    '829283': ('megahope', 'https://cdn.freesound.org/previews/829/829283_17979996-hq.mp3'),
     '433921': ('Kalibrk', 'https://cdn.freesound.org/previews/433/433921_3618969-hq.mp3'),
     '192761': ('ryuuzan', 'https://cdn.freesound.org/previews/192/192761_475267-hq.mp3'),
     '82610': ('indigosierra', 'https://cdn.freesound.org/previews/82/82610_1316563-hq.mp3'),
     '365520': ('Caitlin_100', 'https://cdn.freesound.org/previews/365/365520_5407590-hq.mp3'),
-    '326460': ('miekyj', 'https://cdn.freesound.org/previews/326/326460_5639585-hq.mp3'),
     '181773': ('keweldog', 'https://cdn.freesound.org/previews/181/181773_3153523-hq.mp3'),
     '103072': ('iggy1345', 'https://cdn.freesound.org/previews/103/103072_1045209-hq.mp3'),
     '272035': ('aldenroth2', 'https://cdn.freesound.org/previews/272/272035_5165013-hq.mp3'),
@@ -328,14 +324,12 @@ FS_PICKS = {
     '445117': ('Breviceps', 'https://cdn.freesound.org/previews/445/445117_9159316-hq.mp3'),
     '242677': ('Reitanna', 'https://cdn.freesound.org/previews/242/242677_950925-hq.mp3'),
     '596517': ('EugeneEverett', 'https://cdn.freesound.org/previews/596/596517_10974703-hq.mp3'),
-    '364740': ('newagesoup', 'https://cdn.freesound.org/previews/364/364740_4067257-hq.mp3'),
     '696746': ('Krokulator', 'https://cdn.freesound.org/previews/696/696746_13579627-hq.mp3'),
     '371342': ('Iamgiorgio', 'https://cdn.freesound.org/previews/371/371342_5302340-hq.mp3'),
     '840937': ('Anilan', 'https://cdn.freesound.org/previews/840/840937_10900574-hq.mp3'),
     '213259': ('maurolupo', 'https://cdn.freesound.org/previews/213/213259_3931578-hq.mp3'),
     '42812': ('KidsCastTechy', 'https://cdn.freesound.org/previews/42/42812_455898-hq.mp3'),
     '852386': ('TheKingOfGeeks360', 'https://cdn.freesound.org/previews/852/852386_15895934-hq.mp3'),
-    '191823': ('Denis Chapon', 'https://cdn.freesound.org/previews/191/191823_1868374-hq.mp3'),
     '347237': ('BraveFrog', 'https://cdn.freesound.org/previews/347/347237_6323390-hq.mp3'),
     '206171': ('ahill86', 'https://cdn.freesound.org/previews/206/206171_2568776-hq.mp3'),
     '393801': ('HowardV', 'https://cdn.freesound.org/previews/393/393801_1654262-hq.mp3'),
@@ -635,19 +629,6 @@ def hase() -> np.ndarray:
     return track
 
 
-def schwere_schritte() -> np.ndarray:
-    """Wooden footsteps (rubberduck, CC0, castle-schritte) slowed down and deepened."""
-    step = resample(repo_clip("castle/castle-schritte.mp3"), 0.6)
-    m = int(0.25 * SR)
-    tt = np.arange(m) / SR
-    boom = np.sin(2 * np.pi * 55 * tt) * np.exp(-tt * 14)
-    track = np.zeros(int(3.6 * SR))
-    for i in range(4):
-        place(track, rms_norm(step), 0.05 + i * 0.85, 0.5)
-        place(track, boom, 0.05 + i * 0.85, 0.6)
-    return track
-
-
 def bauernhof() -> np.ndarray:
     """Mix: cow (Zozzy), sheep (swiftoid), chickens (esperri), donkey (StarNinjas37), all CC0."""
     track = np.zeros(int(7.5 * SR))
@@ -699,7 +680,6 @@ STORY = [
     ("own", "familielacht", "Familie lacht", "heart", familie_lacht, "Eneasz, Kalibrk and Iamgiorgio, mixed", FS_PAGE.format("Eneasz", 119459) + ", " + FS_PAGE.format("Kalibrk", 433921) + ", " + FS_PAGE.format("Iamgiorgio", 371342)),
     ("fs", "tiefeslachen", "Tiefes Lachen", "stars", 119459, 0, 5),
     ("fs", "oh", "Oh!", "stars", 242677, 0, 2),
-    ("fs", "weinen", "Weinen", "heart", 156098, 0, 3),
     ("fs", "niesen", "Niesen", "note", 54505, 0, 3),
     ("fs", "schnarchen", "Schnarchen", "note", 108519, 0, 5),
     ("fs", "stoehnen", "Stöhnen", "note", 103072, 0, 3),
@@ -735,8 +715,6 @@ STORY = [
     ("fs", "ruehren", "Rühren", "note", 42812, 0, 4.5),
     ("fs", "ofentuer", "Ofentür", "castle", 234735, 0, 3),
     ("own", "kuechenwecker", "Küchenwecker", "bell", kuechenwecker, SELF, "own synthesis"),
-    ("fs", "kueche", "Küchengeräusche", "note", 829283, 0, 8),
-    ("fs", "milch", "Milch im Eimer", "wave", 191823, 0, 4.5),
     ("fs", "dose", "Dosendeckel", "drum", 371704, 0, 2),
     ("fs", "uhr", "Uhr tickt", "drum", 130388, 0, 5),
     ("own", "telefon", "Telefon klingelt", "bell", telefon, SELF, "own synthesis"),
@@ -744,17 +722,12 @@ STORY = [
     ("fs", "fenster", "Klopfen am Fenster", "drum", 596517, 0, 3),
     ("fs", "tuer", "Tür geht auf", "castle", 398750, 0, 2),
     ("fs", "knarrtuer", "Knarrende Tür", "castle", 393801, 1.5, 4.5),
-    ("fs", "boden", "Knarrender Boden", "castle", 326460, 0, 4),
     ("fs", "treppe", "Schritte auf der Treppe", "drum", 233065, 0, 4.5),
-    ("own", "schwereschritte", "Schwere Schritte", "drum", schwere_schritte, "rubberduck (footstep), processed here", "https://opengameart.org/content/100-cc0-sfx-2"),
     ("fs", "rennen", "Rennende Schritte", "drum", 316923, 0, 3),
     ("fs", "vorhang", "Vorhang", "note", 347237, 0, 2.5),
     ("own", "schulglocke", "Schulglocke", "bell", schulglocke, SELF, "own synthesis"),
     ("fs", "ladenglocke", "Türglocke im Laden", "bell", 192761, 0, 2),
-    ("fs", "zugglocke", "Glocke vom Spielzeugzug", "bell", 196631, 0, 3),
 
-    ("reuse", "muenzen", "Münzen", "note", "circus-muenzen"),
-    ("fs", "kiste", "Kiste öffnen", "note", 364740, 0, 2),
     ("fs", "sack", "Rascheln im Sack", "note", 365520, 0, 3.5),
     ("fs", "papierreisst", "Papier reißt", "note", 181773, 0, 2),
     ("fs", "schere", "Schere schneidet", "note", 272035, 0, 2.5),
